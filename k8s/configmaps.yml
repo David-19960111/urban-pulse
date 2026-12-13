@@ -1,0 +1,54 @@
+#Broker Kafka (modo KRaft, sin Zookeeper)
+apiVersion: v1
+kind: ConfigMap 
+metadata:
+  name: kafka-config 
+  namespace: urban-sampling
+data:
+  CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  KAFKA_NODE_ID: "1"
+  KAFKA_PROCESS_ROLES: "broker,controller"
+  KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+  KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka.urban-sampling.svc.cluster.local:9092"
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+  KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+  KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+  KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_LOG_DIRS: "/var/lib/kafka/data/logs"
+
+---
+#Topico y productor
+apiVersion: v1
+kind: ConfigMap 
+metadata:
+  name: pipeline-config
+  namespace: urban-sampling
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.urban-sampling.svc.cluster.local:9092"
+  KAFKA_TOPIC: "urban_sensors"
+  KAFKA_PARTITIONS: "3"
+  NUM_SENSORS: "10"
+  INTERVAL_SECONDS: "1"
+
+---
+#Job de Spark
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spark-config
+  namespace: urban-sampling
+data:
+  SPARK_IMAGE: "urban-spark:1.0"
+  SPARK_EXECUTOR_INSTANCES: "2"
+  SPARK_EXECUTOR_MEMORY: "768m"
+  SPARK_SHUFFLE_PARTITIONS: "3"
+  WINDOW_DURATION: "1 minute"
+  WATERMARK_DELAY: "30 seconds"
+  TRIGGER_INTERVAL: "10 seconds"
+  OUTPUT_MODE: "update"
+  STARTING_OFFSETS: "earliest"
+  CHECKPOINT_DIR: "/checkpoints/urban"

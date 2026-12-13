@@ -1,0 +1,97 @@
+# El estado de las ventanas lo escriben los executors, así que el checkpoint
+# debe ser compartido. RWO alcanza en un clúster de un solo nodo (minikube/kind).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: spark-checkpoints
+  namespace: urban-sampling
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-driver
+  namespace: urban-sampling
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: spark-driver
+  template:
+    metadata:
+      labels:
+        app: spark-driver
+    spec:
+      serviceAccountName: spark
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 185
+      initContainers:
+        - name: wait-for-topic
+          image: apache/kafka:3.9.1
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              until /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" \
+                --describe --topic "$KAFKA_TOPIC"; do echo "esperando tópico..."; sleep 5; done
+      containers:
+        - name: driver
+          image: urban-spark:1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+            - configMapRef:
+                name: spark-config
+          env:
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - name: POD_NAMESPACE
+              valueFrom: { fieldRef: { fieldPath: metadata.namespace } }
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              VOL=spark.kubernetes.executor.volumes.persistentVolumeClaim.checkpoints
+              exec /opt/spark/bin/spark-submit \
+                --master k8s://https://kubernetes.default.svc \
+                --deploy-mode client \
+                --name urban-streaming \
+                --driver-memory 768m \
+                --conf spark.driver.host="$POD_IP" \
+                --conf spark.driver.bindAddress=0.0.0.0 \
+                --conf spark.kubernetes.namespace="$POD_NAMESPACE" \
+                --conf spark.kubernetes.driver.pod.name="$POD_NAME" \
+                --conf spark.kubernetes.authenticate.driver.serviceAccountName=spark \
+                --conf spark.kubernetes.container.image="$SPARK_IMAGE" \
+                --conf spark.kubernetes.container.image.pullPolicy=IfNotPresent \
+                --conf spark.executor.instances="$SPARK_EXECUTOR_INSTANCES" \
+                --conf spark.executor.memory="$SPARK_EXECUTOR_MEMORY" \
+                --conf spark.executor.cores=1 \
+                --conf spark.kubernetes.executor.request.cores=300m \
+                --conf spark.sql.shuffle.partitions="$SPARK_SHUFFLE_PARTITIONS" \
+                --conf $VOL.options.claimName=spark-checkpoints \
+                --conf $VOL.mount.path=/checkpoints \
+                /opt/app/streaming_job.py
+          ports:
+            - containerPort: 4040
+          resources:
+            requests: { cpu: 300m, memory: 1Gi }
+            limits: { memory: 1536Mi }
+          volumeMounts:
+            - name: checkpoints
+              mountPath: /checkpoints
+      volumes:
+        - name: checkpoints
+          persistentVolumeClaim:
+            claimName: spark-checkpoints

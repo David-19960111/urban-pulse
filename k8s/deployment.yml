@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Deployment 
+metadata:
+  name: kafka
+  namespace: urban-smapling
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      app: producer
+  template:
+    metadata:
+      labels:
+        app: producer
+    spec:
+      containers: 
+        - name: producer
+          image: urban-producer:1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
