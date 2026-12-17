@@ -49,6 +49,7 @@ def main() -> None:
            .option("kafka.bootstrap.servers", os.environ["KAFKA_BOOTSTRAP_SERVERS"])
            .option("subscribe", os.environ["KAFKA_TOPIC"])
            .option("startingOffsets", os.getenv("SPARK_STARTING_OFFSETS", "latest"))
+           #El kafka de laboratorio es efimero: si se recrea, no detener job
            .option("failOnDataLoss", "false")
            .load())
 

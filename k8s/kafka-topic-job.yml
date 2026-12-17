@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job 
+metadata: 
+  name: create-topic
+  namespace: urban-sampling
+spec:
+  backofflimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: create-topic
+          image: apache/kafka:3.9.1
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" \
+                --create --if-not-exists --topic "$KAFKA_TOPIC" \
+                --partitions "$KAFKA_PARTITIONS" --replication-factor 1
+              /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$KAFKA_BOOTSTRAP_SERVERS" \
+                --describe --topic "$KAFKA_TOPIC"
