@@ -4,7 +4,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: spark-checkpoints
-  namespace: urban-sampling
+  namespace: urban-platform
 spec:
   accessModes: ["ReadWriteOnce"]
   resources:
@@ -15,7 +15,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: spark-driver
-  namespace: urban-sampling
+  namespace: urban-platform
 spec:
   replicas: 1
   strategy:

@@ -9,7 +9,7 @@ data:
   KAFKA_NODE_ID: "1"
   KAFKA_PROCESS_ROLES: "broker,controller"
   KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
-  KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka.urban-sampling.svc.cluster.local:9092"
+  KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka.urban-platform.svc.cluster.local:9092"
   KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
   KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
   KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
@@ -28,7 +28,7 @@ metadata:
   name: pipeline-config
   namespace: urban-platform
 data:
-  KAFKA_BOOTSTRAP_SERVERS: "kafka.urban-sampling.svc.cluster.local:9092"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.urban-platform.svc.cluster.local:9092"
   KAFKA_TOPIC: "urban_sensors"
   KAFKA_PARTITIONS: "3"
   NUM_SENSORS: "10"
@@ -46,9 +46,9 @@ data:
   SPARK_EXECUTOR_INSTANCES: "2"
   SPARK_EXECUTOR_MEMORY: "768m"
   SPARK_SHUFFLE_PARTITIONS: "3"
-  WINDOW_DURATION: "1 minute"
-  WATERMARK_DELAY: "30 seconds"
-  TRIGGER_INTERVAL: "10 seconds"
-  OUTPUT_MODE: "update"
-  STARTING_OFFSETS: "earliest"
-  CHECKPOINT_DIR: "/checkpoints/urban"
+  SPARK_WINDOW_DURATION: "1 minute"
+  SPARK_WATERMARK_DELAY: "30 seconds"
+  SPARK_TRIGGER_INTERVAL: "10 seconds"
+  SPARK_OUTPUT_MODE: "update"
+  SPARK_STARTING_OFFSETS: "earliest"
+  SPARK_CHECKPOINT_LOCATION: "/checkpoints/urban"

@@ -1,19 +1,20 @@
-apiVersion: v1
-kind: Deployment 
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: kafka
-  namespace: urban-smapling
-spec: 
+  name: sensor-producer
+  namespace: urban-platform
+spec:
   replicas: 1
-  selector: 
-    matchLabels: 
+  selector:
+    matchLabels:
       app: producer
   template:
     metadata:
       labels:
         app: producer
     spec:
-      containers: 
+      enableServiceLinks: false
+      containers:
         - name: producer
           image: urban-producer:1.0
           imagePullPolicy: IfNotPresent

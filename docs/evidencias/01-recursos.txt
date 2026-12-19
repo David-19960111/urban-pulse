@@ -1,0 +1,21 @@
+NAME                                                  READY   STATUS      RESTARTS   AGE
+pod/create-topic-4cctn                                0/1     Completed   0          120m
+pod/kafka-0                                           1/1     Running     0          123m
+pod/sensor-producer-866955d5bd-kdvd4                  1/1     Running     0          102m
+pod/spark-driver-55779b5f89-th2ps                     1/1     Running     0          2m34s
+pod/urban-sensors-streaming-21c815a28be570d7-exec-1   1/1     Running     0          2m13s
+pod/urban-sensors-streaming-21c815a28be570d7-exec-2   1/1     Running     0          2m13s
+
+NAME            TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)             AGE
+service/kafka   ClusterIP   None         <none>        9092/TCP,9093/TCP   131m
+
+NAME                                             DATA   AGE
+configmap/kafka-config                           14     132m
+configmap/kube-root-ca.crt                       1      132m
+configmap/pipeline-config                        5      132m
+configmap/spark-config                           10     132m
+configmap/spark-exec-a5c7cca28be57c17-conf-map   2      2m14s
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-kafka-0        Bound    pvc-4767c3db-8363-4a48-a010-2068f8ecc9cc   2Gi        RWO            standard       <unset>                 131m
+persistentvolumeclaim/spark-checkpoints   Bound    pvc-7a78f34f-1941-4c27-b4e3-8fa7fff1647f   1Gi        RWO            standard       <unset>                 113m

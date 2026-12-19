@@ -12,7 +12,7 @@ SCHEMA = StructType([
     StructField("timestamp", StringType()),
 ])
 
-def parse_readings(raw: Dataframe) -> Dataframe:
+def parse_readings(raw: DataFrame) -> DataFrame:
     """Convierte el JSON de kafka en columnas y descarta registros invaliidos."""
     return(raw
            .select(from_json(col("value").cast("string"), SCHEMA).alias("d"))
@@ -53,7 +53,7 @@ def main() -> None:
            .option("failOnDataLoss", "false")
            .load())
 
-    result = aggregate_windows(parse_reading(raw),
+    result = aggregate_windows(parse_readings(raw),
                                os.getenv("SPARK_WINDOW_DURATION", "1 minute"),
                                os.getenv("SPARK_WATERMARK_DELAY", "30 seconds"))
 

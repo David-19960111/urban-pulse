@@ -2,9 +2,9 @@ apiVersion: batch/v1
 kind: Job 
 metadata: 
   name: create-topic
-  namespace: urban-sampling
+  namespace: urban-platform
 spec:
-  backofflimit: 10
+  backoffLimit: 10
   template:
     spec:
       restartPolicy: OnFailure
